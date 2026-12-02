@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workmanager - manage your work</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:25px;
+ background:linear-gradient(135deg,#6f00ff,#5c06e7);
+ color:#332369;
+ font-family:Arial,sans-serif;
+}
+.container{max-width:950px;margin:auto}
+header{text-align:center;padding:25px}
+header h1{letter-spacing:5px;color:#e3e2eb}
+header p{color:#ffffff}
+.hero{
+ background:linear-gradient(120deg,#000000,#6c07f1);
+ color:rgb(255, 255, 255);padding:35px;border-radius:22px;
+ text-align:center;margin-bottom:25px;
+}
+.hero h2{font-family:Georgia,serif;font-size:30px}
+.hero p{line-height:1.6}
+.card{
+ background:#feffff;border-radius:18px;
+ padding:23px;margin-bottom:22px;
+ box-shadow:0 8px 30px #355d4510;
+}
+input,textarea,select{
+ width:100%;padding:12px;margin:8px 0 15px;
+ border:1px solid #000000;border-radius:10px;
+ background:#ffffff;color:#000000;
+}
+button{
+ border:0;border-radius:10px;padding:12px 18px;
+ background:#ffffff;color:rgb(233, 215, 215);cursor:pointer;
+ font-weight:bold;
+}
+button:hover{background:#4cd806}
+.task{
+ display:flex;align-items:flex-start;gap:12px;
+ padding:13px;margin:8px 0;
+ border:1px solid #ffffff;border-radius:12px;
+ background:#d4e0d4;
+}
+/* Stylish WORK MANAGER heading */
+.brand-title {
+    font-family: "Trebuchet MS", Georgia, sans-serif;
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #ffffff;
+    text-shadow:
+        0 0 8px #c9a5ff,
+        0 0 18px #8c36ff,
+        0 0 30px #7000ff;
+    margin: 0;
+}
+
+header p {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: #ffffff;
+    margin-top: 12px;
+}
+
+/* Glowing purple task cards */
+.task {
+    border: 1px solid #b58aff;
+    border-radius: 14px;
+    background: #f5efff;
+    box-shadow: 0 0 8px #a45cff35;
+    transition: 0.3s ease;
+}
+
+.task:hover {
+    border-color: #8000ff;
+    box-shadow:
+        0 0 8px #a45cff80,
+        0 0 18px #8000ff35;
+    transform: translateY(-2px);
+}
+
+/* Completed task styling */
+.task.done {
+    background: #e9e0fa;
+    border-color: #9b7acb;
+}
+.task input{width:auto;margin:3px 0}
+.task-content{flex:1}
+.task.done .task-content{text-decoration:line-through;color:#0826d3}
+.delete{background:#e2e2e2;color:#55a808;padding:7px 12px}
+.year{font-size:22px;color:#74f50b;border-bottom:1px solid #08942b;padding-bottom:8px}
+.month{font-size:14px;color:#0b54db;text-transform:uppercase;letter-spacing:2px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap}
+.toolbar select{flex:1;min-width:120px}
+#musicBtn{background:#d0d8da;color:#000000}
+.empty{text-align:center;color:#ffffff;padding:30px}
+footer{text-align:center;color:#37e90a;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<h1>Work - Manager</h1>
+<p>PLAN GENTLY · GROW DAILY</p>
+</header>
+
+<section class="hero">
+<h2 id="quote">Breathe. Begin. Become.</h2>
+<p id="quoteSub">You don't have to do everything today. Just take one small step.</p>
+<p id="today"></p>
+</section>
+
+<section class="card">
+<h3>＋ Add a New Task</h3>
+<form id="taskForm">
+<label>Task Name</label>
+<input id="taskName" placeholder="What do you want to do?" required>
+
+<label>Select Date</label>
+<input id="taskDate" type="date" required>
+
+<label>Notes</label>
+<textarea id="taskNote" placeholder="Write a little reminder..."></textarea>
+
+<button type="submit">+ Add Task</button>
+</form>
+</section>
+
+<section class="card">
+<h3>My Schedule</h3>
+<div class="toolbar">
+<select id="yearFilter"><option value="all">All Years</option>2026
+2027
+2028
+2029
+2030
+2031
+2032
+2033
+2034
+2035</select>
+<select id="monthFilter">
+<option value="all">All Months</option>
+<option value="01">January</option><option value="02">February</option>
+<option value="03">March</option><option value="04">April</option>
+<option value="05">May</option><option value="06">June</option>
+<option value="07">July</option><option value="08">August</option>
+<option value="09">September</option><option value="10">October</option>
+<option value="11">November</option><option value="12">December</option>
+</select>
+<select id="statusFilter">
+<option value="all">All Tasks</option>
+<option value="active">Pending</option>
+<option value="done">Completed</option>
+</select>
+</div>
+<p id="stats"></p>
+<div id="taskList"></div>
+</section>
+
+<section class="card" style="text-align:center">
+<h3>♫ Peaceful Music</h3>
+<p>Take a breath. Relax. Focus on your work.</p>
+<button id="musicBtn">♫ Play Music</button>
+</section>
+
+<footer>
+TAKE YOUR TIME · YOUR JOURNEY IS YOUR OWN
+</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const today=new Date();
+function localDate(d){
+ const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);
+ return x.toISOString().slice(0,10);
+}
+$("today").textContent=today.toLocaleDateString(
+ undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"}
+);
+$("taskDate").value=localDate(today);
+
+const slogans=[
+ ["Breathe. Begin. Become.","One small step is still progress."],
+ ["Small steps, big dreams.","Consistency creates beautiful results."],
+ ["Trust your journey.","You are growing even when you cannot see it."],
+ ["Stay calm and keep going.","Progress does not need to be rushed."],
+ ["Make today meaningful.","You do not need to be perfect."]
+];
+const slogan=slogans[Math.floor(Math.random()*slogans.length)];
+$("quote").textContent=slogan[0];
+$("quoteSub").textContent=slogan[1];
+
+let tasks=[];
+try{
+ tasks=JSON.parse(localStorage.getItem("stilldayTasks")||"[]");
+ if(!Array.isArray(tasks))tasks=[];
+}catch(e){tasks=[];}
+
+function save(){
+ localStorage.setItem("stilldayTasks",JSON.stringify(tasks));
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function render(){
+ const years=[...new Set(tasks.map(t=>t.date.slice(0,4)))].sort().reverse();
+ const yf=$("yearFilter"),old=yf.value;
+ yf.innerHTML='<option value="all">All Years</option>'+
+ years.map(y=>`<option value="${y}">${y}</option>`).join("");
+ yf.value=years.includes(old)?old:"all";
+
+ let filtered=tasks.filter(t=>
+  (yf.value==="all"||t.date.startsWith(yf.value))&&
+  ($("monthFilter").value==="all"||t.date.slice(5,7)===$("monthFilter").value)&&
+  ($("statusFilter").value==="all"||
+   ($("statusFilter").value==="done"?t.done:!t.done))
+ );
+ filtered.sort((a,b)=>a.date.localeCompare(b.date));
+
+ $("stats").textContent=
+ `Total: ${tasks.length} | Completed: ${tasks.filter(t=>t.done).length} | Pending: ${tasks.filter(t=>!t.done).length}`;
+
+ const list=$("taskList");
+ list.innerHTML="";
+ if(!filtered.length){
+  list.innerHTML='<div class="empty">🌿 Nothing here yet. Add a task to begin.</div>';
+  return;
+ }
+
+ const groups={};
+ filtered.forEach(t=>{
+  const [y,m]=t.date.split("-");
+  (groups[y]??={})[m]??=[];
+  groups[y][m].push(t);
+ });
+
+ Object.keys(groups).sort().reverse().forEach(y=>{
+  const year=document.createElement("div");
+  year.innerHTML=`<h2 class="year">${y}</h2>`;
+
+  Object.keys(groups[y]).sort().forEach(m=>{
+   const month=document.createElement("div");
+   const monthName=new Date(Number(y),Number(m)-1,1)
+    .toLocaleString(undefined,{month:"long"});
+   month.innerHTML=`<h3 class="month">${monthName}</h3>`;
+
+   groups[y][m].forEach(t=>{
+    const row=document.createElement("div");
+    row.className="task"+(t.done?" done":"");
+    const dateLabel=new Date(t.date+"T12:00:00")
+      .toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
+
+    row.innerHTML=`
+     <input type="checkbox" ${t.done?"checked":""} aria-label="Complete task">
+     <div class="task-content">
+      <strong>${escapeHTML(t.name)}</strong>
+      <div>${escapeHTML(t.note||"")}</div>
+      <small>${dateLabel}</small>
+     </div>
+     <button class="delete" type="button">×</button>
+    `;
+
+    row.querySelector("input").addEventListener("change",e=>{
+     t.done=e.target.checked;save();render();
+    });
+    row.querySelector(".delete").addEventListener("click",()=>{
+     if(confirm("Delete this task?")){
+      tasks=tasks.filter(x=>x.id!==t.id);
+      save();render();
+     }
+    });
+    month.append(row);
+   });
+   year.append(month);
+  });
+  list.append(year);
+ });
+}
+
+$("taskForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const name=$("taskName").value.trim();
+ const date=$("taskDate").value;
+ if(!name||!date)return;
+
+ tasks.push({
+  id:Date.now().toString(),
+  name,date,
+  note:$("taskNote").value.trim(),
+  done:false
+ });
+ save();
+ $("taskForm").reset();
+ $("taskDate").value=localDate(new Date());
+ render();
+});
+
+["yearFilter","monthFilter","statusFilter"].forEach(id=>{
+ $(id).addEventListener("change",render);
+});
+
+render();
+
+// Original ambient music generated by the browser
+let audio=null,oscillators=[],master=null,musicOn=false;
+
+function playMusic(){
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio){alert("Audio is not supported in this browser.");return;}
+
+ audio=audio||new Audio();
+ audio.resume();
+ master=audio.createGain();
+ master.gain.value=0.035;
+ master.connect(audio.destination);
+
+ [196,246.94,293.66,369.99].forEach((freq,i)=>{
+  const oscillator=audio.createOscillator();
+  const volume=audio.createGain();
+  oscillator.type="sine";
+  oscillator.frequency.value=freq;
+  volume.gain.value=i===0?0.4:0.15;
+  oscillator.connect(volume);
+  volume.connect(master);
+  oscillator.start();
+  oscillators.push(oscillator);
+ });
+
+ musicOn=true;
+ $("musicBtn").textContent="Ⅱ Pause Music";
+}
+
+function stopMusic(){
+ if(master&&audio){
+  master.gain.setTargetAtTime(0,audio.currentTime,0.15);
+  setTimeout(()=>{
+   oscillators.forEach(o=>{try{o.stop()}catch(e){}});
+   oscillators=[];
+   master.disconnect();master=null;
+  },700);
+ }
+ musicOn=false;
+ $("musicBtn").textContent="♫ Play Music";
+}
+
+$("musicBtn").addEventListener("click",()=>{
+ musicOn?stopMusic():playMusic();
+});
+</script>
+</body>
+</html>
